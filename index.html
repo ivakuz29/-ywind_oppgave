@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Hvis KI forsvinner – refleksjon (IT2)</title>
+  <style>
+    :root{
+      --bg: #ffffff;
+      --card: #f6f7f9;
+      --card2:#ffffff;
+      --text:#111827;
+      --muted:#4b5563;
+      --line:#e5e7eb;
+      --accent:#2563eb;
+      --good:#16a34a;
+      --warn:#d97706;
+      --bad:#dc2626;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    a{color:var(--accent)}
+    .topbar{
+      position:sticky; top:0; z-index:10;
+      background:rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar-inner{
+      max-width:1000px;
+      margin:0 auto;
+      padding:12px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+    }
+    .logo{
+      width:12px; height:12px; border-radius:999px;
+      background:var(--accent);
+    }
+    .brand h1{
+      margin:0; font-size:14px; font-weight:800;
+    }
+    .brand p{
+      margin:0; font-size:12px; color:var(--muted);
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background:var(--card2);
+      padding:8px 12px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:13px;
+    }
+    .btn:hover{background:#f9fafb}
+    .wrap{
+      max-width:1000px;
+      margin:0 auto;
+      padding:18px 16px 60px;
+    }
+    .hero{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:16px;
+    }
+    h2{margin:0 0 8px; font-size:22px}
+    h3{margin:0 0 10px; font-size:16px}
+    .muted{color:var(--muted)}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background:var(--card2);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px;
+    }
+    .section{
+      margin-top:14px;
+      background:var(--card2);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px;
+    }
+    .kpis{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width:600px){
+      .kpis{grid-template-columns:1fr}
+    }
+    .kpi{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+    }
+    .kpi .label{font-size:12px; color:var(--muted)}
+    .kpi .value{font-size:18px; font-weight:900}
+    .bar{
+      margin-top:10px;
+      height:10px;
+      border-radius:999px;
+      background:#eef2ff;
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--good), var(--warn), var(--bad));
+      transition: width .2s ease;
+    }
+    .statusLine{
+      margin-top:10px;
+      padding:10px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#f9fafb;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--line);
+      background:#fff;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:999px;
+      background:var(--warn);
+    }
+    .dot.good{background:var(--good)}
+    .dot.bad{background:var(--bad)}
+    .list{margin:8px 0 0; padding-left:18px; color:var(--muted)}
+    .list li{margin:6px 0}
+    .q{
+      display:grid;
+      gap:10px;
+      margin-top:10px;
+    }
+    .qitem{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+    }
+    .qtitle{margin:0 0 8px; font-weight:900; font-size:13.5px}
+    .opts{display:flex; flex-wrap:wrap; gap:8px}
+    .opt{
+      cursor:pointer;
+      user-select:none;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:12.5px;
+      font-weight:700;
+    }
+    .opt:hover{background:#f9fafb}
+    .opt.selected{
+      border-color: rgba(37,99,235,.45);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+    .chip{
+      cursor:pointer;
+      border:1px dashed #cbd5e1;
+      background:#fff;
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12.5px;
+      font-weight:700;
+      color:var(--muted);
+    }
+    .chip.on{
+      border-style:solid;
+      border-color: rgba(37,99,235,.45);
+      background:#eef2ff;
+      color:var(--text);
+    }
+    textarea{
+      width:100%;
+      min-height:120px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      padding:12px;
+      font-family:var(--sans);
+      resize:vertical;
+      outline:none;
+    }
+    textarea:focus{
+      border-color: rgba(37,99,235,.45);
+      box-shadow:0 0 0 3px rgba(37,99,235,.12);
+    }
+    .twoCols{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 900px){
+      .twoCols{grid-template-columns:1fr}
+    }
+    .footer{
+      margin-top:16px;
+      padding-top:12px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:12.5px;
+    }
+    .small{font-size:13px}
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1 id="brandTitle">Hvis KI forsvinner</h1>
+          <p id="brandSub">IT2 Brukarstøtte • Automatisering og intelligente systemer</p>
+        </div>
+      </div>
+
+      <button class="btn" id="toggleLangBtn">NO / EN</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <div class="hero">
+      <h2 id="heroTitle">Blir mange “utviklere” ubrukelige uten KI?</h2>
+      <p class="muted" id="heroSub" style="margin:0">
+        Jeg skal drøfte dette på en enkel måte: Hva skjer med folk og jobber hvis KI-verktøy plutselig forsvinner?
+        Jeg tar også med etikk og lovverk, fordi det er viktig i brukerstøtte.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="section">
+        <h3 id="probTitle">Problemstilling</h3>
+        <p id="probText" style="margin:0">
+          <b>Hvis KI forsvinner, kommer mange “utviklere” til å bli ubrukelige fordi de ikke har ferdighetene som trengs for å utvikle uten KI.</b>
+        </p>
+        <ul class="list" id="probList">
+          <li>Her betyr “ubrukelig” at du ikke klarer å jobbe trygt og bra uten KI-hjelp.</li>
+          <li>Det handler ikke bare om koding. Det handler også om feilsøking, dokumentasjon, testing og ansvar.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 id="panelTitle">Din status (basert på testen)</h3>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label" id="kpi1Label">KI-avhengighet</div>
+            <div class="value" id="depScore">0%</div>
+            <div class="muted small" id="kpi1Hint">Basert på svarene dine</div>
+          </div>
+          <div class="kpi">
+            <div class="label" id="kpi2Label">Du klarer deg uten KI</div>
+            <div class="value" id="robScore">0%</div>
+            <div class="muted small" id="kpi2Hint">Hvor robust du er</div>
+          </div>
+        </div>
+
+        <div class="bar" aria-label="risk bar"><div id="riskBar"></div></div>
+        <div class="muted small" id="barHint" style="margin-top:8px">
+          Jo mer baren fylles, jo mer sliter du hvis KI forsvinner.
+        </div>
+
+        <div class="statusLine">
+          <div>
+            <b id="brutalTitle">Brutalt ærlig</b>
+            <div class="muted small" id="brutalText">Svar på testen først.</div>
+          </div>
+          <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Uavklart</span></span>
+        </div>
+
+        <div class="muted small" style="margin-top:10px">
+          (Svar lagres lokalt i nettleseren.)
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 id="impactTitle">Hvordan KI påvirker bransjen og samfunnet</h3>
+      <div class="twoCols">
+        <div class="card">
+          <h3 id="brTitle">Bransje (utvikling + brukerstøtte)</h3>
+          <ul class="list" id="brList">
+            <li>Folk jobber raskere fordi KI kan gi forslag og hjelpe med tekst/kode.</li>
+            <li>Det blir lettere å “se flink ut” uten å forstå alt.</li>
+            <li>Hvis KI tar feil, må noen kunne sjekke og rette det.</li>
+            <li>I brukerstøtte kan brukere komme med KI-svar som kan være feil og gjøre ting verre.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 id="socTitle">Samfunn</h3>
+          <ul class="list" id="socList">
+            <li>Mer fart i arbeid, men også større sjanse for feil i stor skala.</li>
+            <li>Folk kan bli mer avhengige av verktøy, i stedet for å lære.</li>
+            <li>Personvern blir viktigere fordi data kan bli sendt til tjenester på nett.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="quizSec">
+      <h3 id="quizTitle">Interaktiv test: Hvor avhengig er du av KI?</h3>
+      <p class="muted" id="quizIntro" style="margin-top:0">
+        Dette er en enkel test. Poenget er å få deg til å tenke, ikke å “ta deg”.
+      </p>
+      <div class="q" id="quizContainer"></div>
+    </div>
+
+    <div class="section">
+      <h3 id="ethTitle">Etikk og lovverk (enkelt forklart)</h3>
+
+      <div class="twoCols">
+        <div class="card">
+          <h3 id="gdprTitle">Personvern (GDPR)</h3>
+          <p class="muted" id="gdprText" style="margin:0">
+            I brukerstøtte kan du sitte med logger, navn, e-post og annen info. Hvis du limer det inn i en KI-tjeneste,
+            kan du dele data med feil sted. Det kan være et brudd.
+          </p>
+          <ul class="list" id="gdprList">
+            <li>Del minst mulig.</li>
+            <li>Skjul navn og ID hvis du kan.</li>
+            <li>Følg regler på skolen/arbeidsplassen.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 id="copyTitle">Kilder og opphavsrett</h3>
+          <p class="muted" id="copyText" style="margin:0">
+            KI kan lage tekst som høres riktig ut, men du må fortsatt vise kilder og skrive med egne ord.
+            Oppgaven sier også at du må si hva som er KI-laget.
+          </p>
+          <ul class="list" id="copyList">
+            <li>Skriv om med ditt språk.</li>
+            <li>Legg inn lenker til kilder du har brukt.</li>
+            <li>Merk tydelig hva som er KI.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px">
+        <h3 id="aiActTitle">EU AI Act (kort)</h3>
+        <p class="muted" id="aiActText" style="margin:0">
+          EU har laget regler for KI. Tanken er: jo mer risiko et KI-system har, jo mer kontroll og krav blir det.
+          Det betyr mer ansvar, mer dokumentasjon og mer sjekk.
+        </p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 id="builderTitle">Konklusjon-bygger</h3>
+      <p class="muted" id="builderIntro" style="margin-top:0">
+        Trykk på punkter du er enig i. Da får du et utkast til konklusjon. Du bør endre teksten til dine egne ord.
+      </p>
+
+      <div class="card">
+        <h3 id="pickTitle">Velg punkter</h3>
+        <div class="chips" id="chips"></div>
+
+        <h3 id="outTitle" style="margin-top:12px">Utkast</h3>
+        <textarea id="conclusionBox"></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 id="aiUseTitle">Min bruk av KI + mine egne tanker</h3>
+
+      <div class="twoCols">
+        <div class="card">
+          <h3 id="ownTitle">Mine egne tanker</h3>
+          <textarea id="ownBox" placeholder="Skriv her: hva mener du? Hva har du sett selv?"></textarea>
+          <div class="muted small" id="ownHint">Skriv kort og ekte. Bruk eksempler.</div>
+        </div>
+        <div class="card">
+          <h3 id="aiTitle">Dette var KI-laget</h3>
+          <textarea id="aiBox" placeholder="Skriv her: hva brukte du KI til?"></textarea>
+          <div class="muted small" id="aiHint">Vær ærlig: struktur, språk, ideer, kode, osv.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px">
+        <h3 id="sourcesTitle">Kilder (lenker)</h3>
+        <ul class="list" id="srcList">
+          <li><a href="https://www.udir.no/kvalitet-og-kompetanse/digitalisering-skole/kunstig-intelligens-ki-i-skolen/kunstig-intelligens-ki-i-skolen/" target="_blank" rel="noopener">Udir: KI i skolen</a></li>
+          <li><a href="https://www.datatilsynet.no/" target="_blank" rel="noopener">Datatilsynet: personvern / GDPR</a></li>
+          <li><a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">EU: AI Act (oversikt)</a></li>
+          <li><a href="https://lovdata.no/lov/2018-06-15-40" target="_blank" rel="noopener">Lovdata: Åndsverkloven</a></li>
+          <li><a href="https://ndla.no/r/mediesamfunnet-2/om-sitatretten/c942a71976" target="_blank" rel="noopener">NDLA: sitatrett</a></li>
+        </ul>
+        <div class="muted small" id="srcHint">Hvis læreren vil: legg til dato for når du besøkte sidene.</div>
+      </div>
+
+      <div class="footer" id="footerText">
+        Nederst-merking: Denne nettsiden er laget med hjelp av KI, mens jeg har redigert og fylt inn tekst.
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // State + localStorage
+    const STORAGE_KEY = "it2_ki_refleksjon_plain_v1";
+    const state = {
+      lang: "no",
+      quiz: {},
+      chipsOn: {},
+      conclusionText: "",
+      ownText: "",
+      aiText: ""
+    };
+
+    const el = (id)=> document.getElementById(id);
+    const clamp = (n,a,b)=> Math.max(a, Math.min(b,n));
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return;
+        Object.assign(state, JSON.parse(raw));
+      }catch(e){}
+    }
+    function saveState(){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+    }
+
+    const i18n = {
+      no: {
+        brandTitle:"Hvis KI forsvinner",
+        brandSub:"IT2 Brukarstøtte • Automatisering og intelligente systemer",
+        heroTitle:"Blir mange “utviklere” ubrukelige uten KI?",
+        heroSub:"Jeg skal drøfte dette på en enkel måte: Hva skjer med folk og jobber hvis KI-verktøy plutselig forsvinner? Jeg tar også med etikk og lovverk, fordi det er viktig i brukerstøtte.",
+
+        probTitle:"Problemstilling",
+        probText:"Hvis KI forsvinner, kommer mange “utviklere” til å bli ubrukelige fordi de ikke har ferdighetene som trengs for å utvikle uten KI.",
+        probList:[
+          "Her betyr “ubrukelig” at du ikke klarer å jobbe trygt og bra uten KI-hjelp.",
+          "Det handler ikke bare om koding. Det handler også om feilsøking, dokumentasjon, testing og ansvar."
+        ],
+
+        panelTitle:"Din status (basert på testen)",
+        kpi1Label:"KI-avhengighet",
+        kpi1Hint:"Basert på svarene dine",
+        kpi2Label:"Du klarer deg uten KI",
+        kpi2Hint:"Hvor robust du er",
+        barHint:"Jo mer baren fylles, jo mer sliter du hvis KI forsvinner.",
+        brutalTitle:"Brutalt ærlig",
+
+        impactTitle:"Hvordan KI påvirker bransjen og samfunnet",
+        brTitle:"Bransje (utvikling + brukerstøtte)",
+        brList:[
+          "Folk jobber raskere fordi KI kan gi forslag og hjelpe med tekst/kode.",
+          "Det blir lettere å “se flink ut” uten å forstå alt.",
+          "Hvis KI tar feil, må noen kunne sjekke og rette det.",
+          "I brukerstøtte kan brukere komme med KI-svar som kan være feil og gjøre ting verre."
+        ],
+        socTitle:"Samfunn",
+        socList:[
+          "Mer fart i arbeid, men også større sjanse for feil i stor skala.",
+          "Folk kan bli mer avhengige av verktøy, i stedet for å lære.",
+          "Personvern blir viktigere fordi data kan bli sendt til tjenester på nett."
+        ],
+
+        quizTitle:"Interaktiv test: Hvor avhengig er du av KI?",
+        quizIntro:"Dette er en enkel test. Poenget er å få deg til å tenke, ikke å “ta deg”.",
+
+        ethTitle:"Etikk og lovverk (enkelt forklart)",
+        gdprTitle:"Personvern (GDPR)",
+        gdprText:"I brukerstøtte kan du sitte med logger, navn, e-post og annen info. Hvis du limer det inn i en KI-tjeneste, kan du dele data med feil sted. Det kan være et brudd.",
+        gdprList:["Del minst mulig.","Skjul navn og ID hvis du kan.","Følg regler på skolen/arbeidsplassen."],
+
+        copyTitle:"Kilder og opphavsrett",
+        copyText:"KI kan lage tekst som høres riktig ut, men du må fortsatt vise kilder og skrive med egne ord. Oppgaven sier også at du må si hva som er KI-laget.",
+        copyList:["Skriv om med ditt språk.","Legg inn lenker til kilder du har brukt.","Merk tydelig hva som er KI."],
+
+        aiActTitle:"EU AI Act (kort)",
+        aiActText:"EU har laget regler for KI. Tanken er: jo mer risiko et KI-system har, jo mer kontroll og krav blir det. Det betyr mer ansvar, mer dokumentasjon og mer sjekk.",
+
+        builderTitle:"Konklusjon-bygger",
+        builderIntro:"Trykk på punkter du er enig i. Da får du et utkast til konklusjon. Du bør endre teksten til dine egne ord.",
+        pickTitle:"Velg punkter",
+        outTitle:"Utkast",
+
+        aiUseTitle:"Min bruk av KI + mine egne tanker",
+        ownTitle:"Mine egne tanker",
+        ownPH:"Skriv her: hva mener du? Hva har du sett selv?",
+        ownHint:"Skriv kort og ekte. Bruk eksempler.",
+        aiTitle:"Dette var KI-laget",
+        aiPH:"Skriv her: hva brukte du KI til?",
+        aiHint:"Vær ærlig: struktur, språk, ideer, kode, osv.",
+        sourcesTitle:"Kilder (lenker)",
+        srcHint:"Hvis læreren vil: legg til dato for når du besøkte sidene.",
+        footerText:"Denne nettsiden er laget med hjelp av KI, mens jeg har redigert og fylt inn tekst.",
+
+        statusUnclear:"Uavklart",
+        statusLow:"Lav risiko",
+        statusMid:"Middels risiko",
+        statusHigh:"Høy risiko",
+
+        brutalUnanswered:"Svar på testen først.",
+        brutalLow:"Du virker ganske robust. KI gjør deg raskere, men du klarer deg uten. Det er bra.",
+        brutalMid:"Du klarer deg uten KI, men du blir tregere og mer usikker. Du bør bli bedre på feilsøking og docs.",
+        brutalHigh:"Du er for avhengig. Hvis KI forsvinner, mister du både fart og kontroll. Lær grunnlaget, ellers blir du stoppet.",
+
+        depLabel:"KI-avhengighet",
+        robLabel:"Du klarer deg uten KI"
+      },
+
+      en: {
+        brandTitle:"If AI disappears",
+        brandSub:"IT2 User Support • Automation and intelligent systems",
+        heroTitle:"Do many “developers” become useless without AI?",
+        heroSub:"I will discuss this in a simple way: what happens to people and jobs if AI tools suddenly disappear? I also include ethics and law, because it matters in user support.",
+
+        probTitle:"Problem statement",
+        probText:"If AI disappears, many “developers” will become useless because they don’t have the skills needed to build without AI.",
+        probList:[
+          "Here, “useless” means you can’t work safely and well without AI help.",
+          "It’s not only coding. It’s also troubleshooting, documentation, testing, and responsibility."
+        ],
+
+        panelTitle:"Your status (based on the test)",
+        kpi1Label:"AI dependence",
+        kpi1Hint:"Based on your answers",
+        kpi2Label:"You can cope without AI",
+        kpi2Hint:"How robust you are",
+        barHint:"The more the bar fills, the more you struggle if AI disappears.",
+        brutalTitle:"Brutally honest",
+
+        impactTitle:"How AI affects industry and society",
+        brTitle:"Industry (dev + user support)",
+        brList:[
+          "People work faster because AI gives suggestions and helps with text/code.",
+          "It becomes easier to look skilled without understanding everything.",
+          "When AI is wrong, someone must check and fix it.",
+          "In user support, users can bring AI 'solutions' that are wrong and make things worse."
+        ],
+        socTitle:"Society",
+        socList:[
+          "More speed at work, but higher chance of large-scale mistakes.",
+          "People can become more dependent on tools instead of learning.",
+          "Privacy matters more because data can be sent to online services."
+        ],
+
+        quizTitle:"Interactive test: How AI-dependent are you?",
+        quizIntro:"This is a simple test. The point is to make you think, not to attack you.",
+
+        ethTitle:"Ethics and law (simple)",
+        gdprTitle:"Privacy (GDPR)",
+        gdprText:"In user support you may handle logs, names, emails, and other info. If you paste that into an AI service, you might share data with the wrong place. That can be a breach.",
+        gdprList:["Share as little as possible.","Hide names and IDs if you can.","Follow school/work rules."],
+
+        copyTitle:"Sources and copyright",
+        copyText:"AI can write text that sounds correct, but you still must show sources and write in your own words. The assignment also says you must say what is AI-made.",
+        copyList:["Rewrite in your own voice.","Add links to sources you used.","Clearly mark what is AI."],
+
+        aiActTitle:"EU AI Act (short)",
+        aiActText:"The EU has made rules for AI. The idea is: more risk means more control and requirements. That means more responsibility, more documentation, and more checking.",
+
+        builderTitle:"Conclusion builder",
+        builderIntro:"Click points you agree with. You get a draft conclusion. You should rewrite it in your own words.",
+        pickTitle:"Pick points",
+        outTitle:"Draft",
+
+        aiUseTitle:"My AI use + my own thoughts",
+        ownTitle:"My own thoughts",
+        ownPH:"Write here: what do you think? What have you seen yourself?",
+        ownHint:"Keep it real. Use examples.",
+        aiTitle:"This was AI-made",
+        aiPH:"Write here: what did you use AI for?",
+        aiHint:"Be honest: structure, wording, ideas, code, etc.",
+        sourcesTitle:"Sources (links)",
+        srcHint:"If your teacher wants: add access dates.",
+        footerText:"Bottom note: This website was made with help from AI, however I wrote the majority of the text",
+
+        statusUnclear:"Unclear",
+        statusLow:"Low risk",
+        statusMid:"Medium risk",
+        statusHigh:"High risk",
+
+        brutalUnanswered:"Answer the test first.",
+        brutalLow:"You seem quite robust. AI makes you faster, but you can cope without it. Good.",
+        brutalMid:"You can cope without AI, but you will be slower and less confident. Improve troubleshooting and docs.",
+        brutalHigh:"You’re too dependent. If AI disappears, you lose both speed and control. Learn the basics or you get blocked.",
+
+        depLabel:"AI dependence",
+        robLabel:"You can cope without AI"
+      }
+    };
+
+    const quizDef = [
+      {
+        id:"q1",
+        no:"Når du får en error, hva gjør du først?",
+        en:"When you get an error, what do you do first?",
+        opts:[
+          {key:"ai", no:"Limer inn i KI og gjør det den sier", en:"Paste into AI and do what it says", dep:+22, rob:-18},
+          {key:"mix", no:"Prøver selv, bruker KI litt", en:"Try myself, use AI a bit", dep:+8, rob:+8},
+          {key:"docs", no:"Leser error og sjekker docs/logg", en:"Read the error and check docs/logs", dep:+0, rob:+18},
+        ]
+      },
+      {
+        id:"q2",
+        no:"Kan du forklare koden du bruker?",
+        en:"Can you explain the code you use?",
+        opts:[
+          {key:"no", no:"Nei, men den funker", en:"No, but it works", dep:+18, rob:-16},
+          {key:"some", no:"Litt", en:"A bit", dep:+9, rob:+6},
+          {key:"yes", no:"Ja, og jeg kan endre den trygt", en:"Yes, and I can change it safely", dep:+0, rob:+16},
+        ]
+      },
+      {
+        id:"q3",
+        no:"Har du noen gang limt inn personinfo/logg i KI?",
+        en:"Have you ever pasted personal data/logs into AI?",
+        opts:[
+          {key:"often", no:"Ja, flere ganger", en:"Yes, multiple times", dep:+20, rob:-10},
+          {key:"rare", no:"Sjeldent, jeg prøver å skjule ting", en:"Rarely, I try to hide stuff", dep:+8, rob:+6},
+          {key:"never", no:"Nei, jeg prøver å unngå det", en:"No, I try to avoid it", dep:+0, rob:+14},
+        ]
+      },
+      {
+        id:"q4",
+        no:"Hvis KI er borte en uke, klarer du deg?",
+        en:"If AI is gone for a week, can you cope?",
+        opts:[
+          {key:"no", no:"Nei, jeg stopper opp", en:"No, I stall", dep:+20, rob:-18},
+          {key:"slower", no:"Ja, men tregere", en:"Yes, but slower", dep:+10, rob:+8},
+          {key:"fine", no:"Ja, ganske greit", en:"Yes, pretty fine", dep:+0, rob:+18},
+        ]
+      },
+      {
+        id:"q5",
+        no:"Tester du før du leverer?",
+        en:"Do you test before you submit?",
+        opts:[
+          {key:"no", no:"Nesten aldri", en:"Almost never", dep:+14, rob:-14},
+          {key:"some", no:"Noen ganger", en:"Sometimes", dep:+7, rob:+8},
+          {key:"yes", no:"Ja, ofte", en:"Yes, often", dep:+0, rob:+16},
+        ]
+      }
+    ];
+
+    const chipsDef = [
+      {id:"c1", no:"KI gjør folk raskere, men kan skjule at de ikke forstår.", en:"AI makes people faster, but can hide weak understanding."},
+      {id:"c2", no:"De som kan grunnlaget blir bedre med KI.", en:"People with fundamentals get better with AI."},
+      {id:"c3", no:"Uten KI blir feilsøking og docs ekstra viktig.", en:"Without AI, troubleshooting and docs matter more."},
+      {id:"c4", no:"I brukerstøtte må man tenke på personvern.", en:"In user support you must think about privacy."},
+      {id:"c5", no:"Ansvar kan ikke skyves over på KI.", en:"You can’t push responsibility onto AI."},
+      {id:"c6", no:"KI er et verktøy, ikke en erstatning for ferdigheter.", en:"AI is a tool, not a replacement for skills."}
+    ];
+
+    function renderText(){
+      const t = i18n[state.lang];
+
+      el("brandTitle").textContent = t.brandTitle;
+      el("brandSub").textContent = t.brandSub;
+      el("heroTitle").textContent = t.heroTitle;
+      el("heroSub").textContent = t.heroSub;
+
+      el("probTitle").textContent = t.probTitle;
+      el("probText").innerHTML = "<b>"+escapeHtml(t.probText)+"</b>";
+      el("probList").innerHTML = t.probList.map(x=>`<li>${escapeHtml(x)}</li>`).join("");
+
+      el("panelTitle").textContent = t.panelTitle;
+      el("kpi1Label").textContent = t.kpi1Label;
+      el("kpi1Hint").textContent = t.kpi1Hint;
+      el("kpi2Label").textContent = t.kpi2Label;
+      el("kpi2Hint").textContent = t.kpi2Hint;
+      el("barHint").textContent = t.barHint;
+      el("brutalTitle").textContent = t.brutalTitle;
+
+      el("impactTitle").textContent = t.impactTitle;
+      el("brTitle").textContent = t.brTitle;
+      el("brList").innerHTML = t.brList.map(x=>`<li>${escapeHtml(x)}</li>`).join("");
+      el("socTitle").textContent = t.socTitle;
+      el("socList").innerHTML = t.socList.map(x=>`<li>${escapeHtml(x)}</li>`).join("");
+
+      el("quizTitle").textContent = t.quizTitle;
+      el("quizIntro").textContent = t.quizIntro;
+
+      el("ethTitle").textContent = t.ethTitle;
+      el("gdprTitle").textContent = t.gdprTitle;
+      el("gdprText").textContent = t.gdprText;
+      el("gdprList").innerHTML = t.gdprList.map(x=>`<li>${escapeHtml(x)}</li>`).join("");
+
+      el("copyTitle").textContent = t.copyTitle;
+      el("copyText").textContent = t.copyText;
+      el("copyList").innerHTML = t.copyList.map(x=>`<li>${escapeHtml(x)}</li>`).join("");
+
+      el("aiActTitle").textContent = t.aiActTitle;
+      el("aiActText").textContent = t.aiActText;
+
+      el("builderTitle").textContent = t.builderTitle;
+      el("builderIntro").textContent = t.builderIntro;
+      el("pickTitle").textContent = t.pickTitle;
+      el("outTitle").textContent = t.outTitle;
+
+      el("aiUseTitle").textContent = t.aiUseTitle;
+      el("ownTitle").textContent = t.ownTitle;
+      el("ownBox").placeholder = t.ownPH;
+      el("ownHint").textContent = t.ownHint;
+      el("aiTitle").textContent = t.aiTitle;
+      el("aiBox").placeholder = t.aiPH;
+      el("aiHint").textContent = t.aiHint;
+
+      el("sourcesTitle").textContent = t.sourcesTitle;
+      el("srcHint").textContent = t.srcHint;
+
+      el("footerText").textContent = t.footerText;
+    }
+
+    function renderQuiz(){
+      const t = i18n[state.lang];
+      const container = el("quizContainer");
+      container.innerHTML = "";
+
+      quizDef.forEach(q=>{
+        const box = document.createElement("div");
+        box.className = "qitem";
+
+        const title = document.createElement("p");
+        title.className = "qtitle";
+        title.textContent = state.lang==="no" ? q.no : q.en;
+        box.appendChild(title);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        q.opts.forEach(o=>{
+          const b = document.createElement("div");
+          b.className = "opt";
+          b.textContent = state.lang==="no" ? o.no : o.en;
+          if(state.quiz[q.id] === o.key) b.classList.add("selected");
+
+          b.addEventListener("click", ()=>{
+            state.quiz[q.id] = o.key;
+            saveState();
+            renderQuiz();
+            recompute();
+          });
+
+          opts.appendChild(b);
+        });
+
+        box.appendChild(opts);
+        container.appendChild(box);
+      });
+    }
+
+    function score(){
+      let dep = 0, rob = 0, answered = 0;
+
+      quizDef.forEach(q=>{
+        const k = state.quiz[q.id];
+        if(!k) return;
+        const opt = q.opts.find(o=>o.key===k);
+        if(!opt) return;
+        answered++;
+        dep += opt.dep;
+        rob += opt.rob;
+      });
+
+      const maxDep = 22+18+20+20+14;
+      const maxRob = 18+16+14+18+16;
+
+      let depPct = answered ? Math.round((dep / maxDep) * 100) : 0;
+      // robust: shift into 0..100
+      let robPct = answered ? Math.round(((rob + (maxRob*0.45)) / (maxRob*1.45)) * 100) : 0;
+
+      depPct = clamp(depPct,0,100);
+      robPct = clamp(robPct,0,100);
+
+      // risk = mostly dependence + some inverse robustness
+      let risk = depPct * 0.8 + (100-robPct) * 0.3;
+      risk = clamp(Math.round(risk), 0, 100);
+
+      return {depPct, robPct, risk, answered};
+    }
+
+    function updateStatus(){
+      const t = i18n[state.lang];
+      const {depPct, robPct, risk, answered} = score();
+
+      el("depScore").textContent = depPct + "%";
+      el("robScore").textContent = robPct + "%";
+      el("riskBar").style.width = risk + "%";
+
+      const dot = el("statusDot");
+      const st = el("statusText");
+      const brutal = el("brutalText");
+
+      if(answered === 0){
+        dot.className = "dot";
+        st.textContent = t.statusUnclear;
+        brutal.textContent = t.brutalUnanswered;
+        return;
+      }
+
+      if(risk >= 70){
+        dot.className = "dot bad";
+        st.textContent = t.statusHigh;
+        brutal.textContent = t.brutalHigh;
+      }else if(risk >= 40){
+        dot.className = "dot";
+        st.textContent = t.statusMid;
+        brutal.textContent = t.brutalMid;
+      }else{
+        dot.className = "dot good";
+        st.textContent = t.statusLow;
+        brutal.textContent = t.brutalLow;
+      }
+    }
+
+    function renderChips(){
+      const container = el("chips");
+      container.innerHTML = "";
+
+      chipsDef.forEach(c=>{
+        const chip = document.createElement("div");
+        chip.className = "chip" + (state.chipsOn[c.id] ? " on" : "");
+        chip.textContent = state.lang==="no" ? c.no : c.en;
+        chip.addEventListener("click", ()=>{
+          state.chipsOn[c.id] = !state.chipsOn[c.id];
+          saveState();
+          renderChips();
+          updateConclusion();
+        });
+        container.appendChild(chip);
+      });
+    }
+
+    function updateConclusion(){
+      const picked = chipsDef.filter(c=>state.chipsOn[c.id]);
+      let text = "";
+
+      if(picked.length === 0){
+        text = state.lang==="no"
+          ? "Velg noen punkter over, så kommer det et utkast her."
+          : "Pick some points above and a draft will appear here.";
+      }else{
+        const bullets = picked.map(c=>"• "+(state.lang==="no"?c.no:c.en)).join("\n");
+        if(state.lang==="no"){
+          text =
+`Utkast (endre til dine egne ord):
+
+${bullets}
+
+Min konklusjon:
+Jeg synes påstanden er litt riktig, men ordet “ubrukelig” er for sterkt. Mange blir tregere uten KI, og noen gjør flere feil. De som kan feilsøking, docs og testing klarer seg mye bedre. I brukerstøtte er det ekstra viktig å tenke på personvern og ansvar når man bruker KI.`;
+        }else{
+          text =
+`Draft (rewrite in your own words):
+
+${bullets}
+
+My conclusion:
+I think the claim is partly true, but “useless” is too strong. Many people become slower without AI, and some make more mistakes. People who can troubleshoot, read docs, and test properly cope much better. In user support it’s extra important to think about privacy and responsibility when using AI.`;
+        }
+      }
+
+      state.conclusionText = text;
+      el("conclusionBox").value = text;
+      saveState();
+    }
+
+    function recompute(){
+      updateStatus();
+      el("ownBox").value = state.ownText || "";
+      el("aiBox").value = state.aiText || "";
+      if(state.conclusionText) el("conclusionBox").value = state.conclusionText;
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // Inputs
+    el("toggleLangBtn").addEventListener("click", ()=>{
+      state.lang = state.lang === "no" ? "en" : "no";
+      saveState();
+      renderText();
+      renderQuiz();
+      renderChips();
+      updateConclusion();
+      recompute();
+    });
+
+    el("ownBox").addEventListener("input", (e)=>{
+      state.ownText = e.target.value;
+      saveState();
+    });
+
+    el("aiBox").addEventListener("input", (e)=>{
+      state.aiText = e.target.value;
+      saveState();
+    });
+
+    el("conclusionBox").addEventListener("input", (e)=>{
+      state.conclusionText = e.target.value;
+      saveState();
+    });
+
+    // Init
+    loadState();
+    renderText();
+    renderQuiz();
+    renderChips();
+    if(!state.conclusionText) updateConclusion();
+    recompute();
+  </script>
+</body>
+</html>
